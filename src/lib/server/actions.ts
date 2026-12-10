@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { toEmbedUrl } from "@/lib/embed";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -430,7 +431,7 @@ export async function savePortfolioProjectAction(formData: FormData): Promise<Ac
     const client = String(formData.get("client") || "").trim();
     const year = String(formData.get("year") || "").trim();
     const orientation = String(formData.get("orientation") || "landscape") as WorkItem["orientation"];
-    const embedUrl = String(formData.get("embedUrl") || "").trim();
+    const embedUrl = toEmbedUrl(String(formData.get("embedUrl") || ""));
     const tags = formData.getAll("tags").map((t) => normalizeTag(String(t))).filter(Boolean);
     const newTags = formData.getAll("newTags").map((t) => normalizeTag(String(t))).filter(Boolean);
     const isEnabled = formData.get("isEnabled") === "on";

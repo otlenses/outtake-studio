@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { toEmbedUrl } from "@/lib/embed";
 import type { WorkItem } from "@/lib/data";
 
 export default function ProjectDetail({ item }: { item: WorkItem }) {
@@ -38,7 +39,7 @@ export default function ProjectDetail({ item }: { item: WorkItem }) {
       {item.embedUrl ? (
         <div className="relative aspect-video w-full overflow-hidden bg-charcoal">
           <iframe
-            src={item.embedUrl}
+            src={toEmbedUrl(item.embedUrl)}
             title={item.title}
             className="absolute inset-0 h-full w-full"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
