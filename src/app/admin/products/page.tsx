@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { verifyAdminSession } from "@/lib/server/dal";
 import { listGearProducts, listPackageProducts } from "@/lib/server/db";
+import { toTitleCase } from "@/lib/data";
 import {
   deleteGearProductAction,
   deletePackageProductAction,
@@ -55,6 +56,16 @@ export default async function AdminProductsPage({
   };
   const categories = Array.from(new Set(allGearProducts.map((g) => g.category))).sort();
   const brands = Array.from(new Set(allGearProducts.map((g) => g.brand).filter(Boolean))).sort();
+  // Tab counts follow the search / brand / status filters, but not the selected category itself
+  const tabPool = gearSearched.filter((g) => (!brand || g.brand === brand) && byState(g));
+  const categoryOptions = [
+    { value: "", label: "All", count: tabPool.length },
+    ...categories.map((c) => ({
+      value: c,
+      label: toTitleCase(c),
+      count: tabPool.filter((g) => g.category === c).length,
+    })),
+  ];
   const options = [
     { value: "gear", label: "Rental gear", count: allGearProducts.length },
     { value: "packages", label: "Packages", count: allPackageProducts.length },
@@ -89,7 +100,7 @@ export default async function AdminProductsPage({
             brand: type === "packages" ? "" : brand,
           }}
           filter={
-            type === "packages" ? { state, counts } : { state, counts, categories, category: cat, brands, brand }
+            type === "packages" ? { state, counts } : { state, counts, brands, brand }
           }
         />
       </div>
@@ -97,9 +108,15 @@ export default async function AdminProductsPage({
       <DesktopSearch
         placeholder="Search by name or brand"
         q={q}
-        hidden={{ type }}
+        hidden={{ type, cat: type === "packages" ? "" : cat, brand: type === "packages" ? "" : brand }}
         clearHref={`/admin/products?type=${type}`}
       />
+
+      {type !== "packages" && categories.length > 1 && (
+        <div className="mb-4 md:mb-6">
+          <SegmentedControl options={categoryOptions} paramName="cat" />
+        </div>
+      )}
 
       {type === "packages" ? (
         <PackagesTable packageProducts={packageProducts} />
