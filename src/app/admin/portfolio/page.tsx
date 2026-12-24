@@ -1,17 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { verifyAdminSession } from "@/lib/server/dal";
 import { listPortfolioProjects } from "@/lib/server/db";
-import { deletePortfolioProjectAction, movePortfolioProjectAction, togglePortfolioEnabledAction } from "@/lib/server/actions";
-import DeleteButton from "@/components/admin/DeleteButton";
-import { MobileCardList } from "@/components/admin/MobileCards";
-import MobileProductCard from "@/components/admin/MobileProductCard";
 import MobileSearchBar from "@/components/admin/MobileSearchBar";
 import DesktopSearch from "@/components/admin/DesktopSearch";
-import ClickableRow from "@/components/admin/ClickableRow";
-import StopClick from "@/components/admin/StopClick";
-import ToggleSwitch from "@/components/admin/ToggleSwitch";
-import MoveButtons from "./MoveButtons";
+import SortableProjects from "./SortableProjects";
 
 export default async function AdminPortfolioPage({
   searchParams,
@@ -65,88 +57,7 @@ export default async function AdminPortfolioPage({
           <p className="font-mono text-xs text-ash">No portfolio projects found.</p>
         </div>
       ) : (
-                <div>
-<MobileCardList>
-          {projects.map((project, i) => (
-            <MobileProductCard
-              key={project.id}
-              id={project.id}
-              name={project.title}
-              image={project.image}
-              editHref={`/admin/portfolio/${project.id}/edit`}
-              subtitle={[project.client, project.year].filter(Boolean).join(" · ") || undefined}
-              tags={project.tags.length > 0 ? project.tags.join(", ") : undefined}
-              enabled={project.isEnabled}
-              toggleAction={togglePortfolioEnabledAction}
-              deleteAction={deletePortfolioProjectAction}
-              noun="project"
-              move={{ action: movePortfolioProjectAction, canUp: i !== 0, canDown: i !== projects.length - 1 }}
-            />
-          ))}
-        </MobileCardList>
-
-        <div className="hidden overflow-x-auto rounded-2xl bg-white shadow-sm shadow-ink/5 md:block">
-          <table className="w-full min-w-[800px] text-left">
-            <thead>
-              <tr className="border-b border-ash/15 font-mono text-[10px] tracking-[0.08em] text-ash">
-                <th className="px-4 py-3">Project</th>
-                <th className="px-4 py-3">Tags</th>
-                <th className="px-4 py-3">Client</th>
-                <th className="px-4 py-3">Year</th>
-                <th className="px-4 py-3">Order</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {projects.map((project, i) => (
-                <ClickableRow key={project.id} href={`/admin/portfolio/${project.id}/edit`} off={!project.isEnabled}>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-smoke">
-                        <Image src={project.image} alt={project.title} fill className="object-cover" />
-                      </div>
-                      <span className="font-mono text-xs font-semibold">{project.title}</span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-ash">{project.tags.join(", ")}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-ash">{project.client || "—"}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-ash">{project.year || "—"}</td>
-                  <td className="px-4 py-3">
-                    <StopClick>
-                      <MoveButtons id={project.id} disableUp={i === 0} disableDown={i === projects.length - 1} />
-                    </StopClick>
-                  </td>
-                  <td className="px-4 py-3">
-                    <ToggleSwitch
-                      id={project.id}
-                      initialEnabled={project.isEnabled}
-                      action={togglePortfolioEnabledAction}
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <StopClick>
-                      <div className="flex items-center justify-end gap-4">
-                        <Link
-                          href={`/admin/portfolio/${project.id}/edit`}
-                          className="font-mono text-[11px] text-ink underline underline-offset-2 hover:text-signal"
-                        >
-                          Edit
-                        </Link>
-                        <DeleteButton
-                          action={deletePortfolioProjectAction}
-                          id={project.id}
-                          confirmMessage={`Delete "${project.title}"? This can't be undone.`}
-                        />
-                      </div>
-                    </StopClick>
-                  </td>
-                </ClickableRow>
-              ))}
-            </tbody>
-          </table>
-        </div>
-</div>
+        <SortableProjects projects={projects} sortable={!needle && state === "all"} />
       )}
     </div>
   );

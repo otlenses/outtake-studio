@@ -25,7 +25,7 @@ import {
   deletePackageProduct,
   deletePortfolioProject,
   findAdminByEmail,
-  movePortfolioProject,
+  reorderPortfolioProjects,
   resolveImageList,
   saveUploadedImage,
   saveUploadedVideo,
@@ -477,9 +477,9 @@ export async function deletePortfolioProjectAction(id: string): Promise<void> {
   revalidateCatalog();
 }
 
-export async function movePortfolioProjectAction(id: string, direction: "up" | "down"): Promise<void> {
+export async function reorderPortfolioProjectsAction(ids: string[]): Promise<void> {
   await verifyAdminSession();
-  await movePortfolioProject(id, direction);
+  await reorderPortfolioProjects(ids);
   revalidateCatalog();
 }
 

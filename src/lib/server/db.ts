@@ -959,14 +959,13 @@ export async function deletePortfolioProject(id: string): Promise<void> {
   await writeDb(db);
 }
 
-export async function movePortfolioProject(id: string, direction: "up" | "down"): Promise<void> {
+export async function reorderPortfolioProjects(ids: string[]): Promise<void> {
   const db = await ensureDb();
-  const index = db.portfolioProjects.findIndex((p) => p.id === id);
-  if (index === -1) return;
-  const swapWith = direction === "up" ? index - 1 : index + 1;
-  if (swapWith < 0 || swapWith >= db.portfolioProjects.length) return;
-  const list = db.portfolioProjects;
-  [list[index], list[swapWith]] = [list[swapWith], list[index]];
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  // Anything the caller didn't list (added meanwhile) keeps its relative order at the end
+  db.portfolioProjects = [...db.portfolioProjects].sort(
+    (a, b) => (rank.get(a.id) ?? ids.length) - (rank.get(b.id) ?? ids.length)
+  );
   await writeDb(db);
 }
 

@@ -27,6 +27,9 @@ export default function MobileProductCard({
   deleteAction,
   noun,
   move,
+  sortId,
+  dragHandle,
+  dragging = false,
   onLabel = "Visible on website",
   offLabel = "Hidden",
 }: {
@@ -49,7 +52,11 @@ export default function MobileProductCard({
   /** Wording next to the switch */
   onLabel?: string;
   offLabel?: string;
-  /** Reorder arrows (portfolio) */
+  /** Drag-to-reorder (portfolio) */
+  sortId?: string;
+  dragHandle?: React.ReactNode;
+  dragging?: boolean;
+  /** Reorder arrows (motion control) */
   move?: { action: (id: string, dir: "up" | "down") => Promise<void>; canUp: boolean; canDown: boolean };
 }) {
   const [on, setOn] = useState(enabled);
@@ -58,8 +65,13 @@ export default function MobileProductCard({
   const [, startTransition] = useTransition();
 
   return (
-    <li data-off={!on} className="group/card rounded-xl bg-white shadow-sm shadow-ink/5">
+    <li
+      data-off={!on}
+      data-sort-id={sortId}
+      className={`group/card rounded-xl bg-white shadow-sm shadow-ink/5 ${dragging ? "ring-2 ring-signal" : ""}`}
+    >
       <div className="flex items-start gap-2 px-3 pb-2 pt-2.5">
+        {dragHandle && <div className="-ml-2 self-center">{dragHandle}</div>}
         <Link
           href={editHref}
           className="flex min-w-0 flex-1 items-center gap-3 transition-opacity group-data-[off=true]/card:opacity-60"
